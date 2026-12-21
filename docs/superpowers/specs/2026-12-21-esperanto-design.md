@@ -70,6 +70,7 @@ Each of these was discussed and the owner chose.
 | Medium | White LED and photoresistor, one value per sample / RGB LED and colour sensor, three values per sample | **RGB** | He has the parts, and three channels give a richer signal space. |
 | Decoder | Fixed input and output / each model builds and changes its own translator | **Own translator** | His requirement. He flagged that having a model update a network's weights and its number of inputs and outputs may be too complex; the mechanism proposed in section 6 is a simpler way to get the same freedom. |
 | Timing | Real time / turn by turn | **Turn by turn** | See non-goals. |
+| Message length | One second, about 16 points / six seconds, 100 points / ten seconds, over 1000 points | **Ten seconds, over 1000 points** | His choice, against a proposal of 100 slower points. Reasons in section 4. |
 | Surroundings | Closed box / open room | **Open room** | He first planned a box, then dropped it: he wants to see the lights. Ambient light becomes part of the noise, and the models are told the channel is sensitive to its environment. |
 | Feedback | Target and answer revealed / success or failure only | **Success or failure only** | His choice. It mimics the least two foreigners could express to each other, a nod or a shake of the head, so it does not make the experiment less interesting. |
 | Content | Objects built from attributes / a fixed list of things, then small events | **Fixed list, then events** | Proposed in discussion; he agreed to have it written here. Details in section 5. |
@@ -82,8 +83,15 @@ Each of these was discussed and the owner chose.
 - Parts (from the owner's inventory): ESP32-S3 N16R8 dev board with an
   on-board RGB LED, and one TCS34725 colour sensor module.
 - A message is three series of fixed length N, one per LED colour, played
-  over about one second. The receiving model gets the sensor values recorded
-  over that time.
+  over about ten seconds at a high rate: more than 1000 points per series,
+  each free to take any value in the LED's range. The receiving model gets
+  the sensor values recorded over that time.
+- His reasons for long, fast series: redundancy helps against a noisy
+  environment; a longer message is more interesting to watch; and with that
+  many points a message can be carried by the shape of a curve instead of by
+  particular values, which is the kind of language he hopes to see.
+- The LED dims by pulsing. That is not hidden or corrected: coping with it,
+  for example by holding a level for longer, is for the models to learn.
 - No box. The board sits in the open, in room light, because the owner wants
   to see the lights. Ambient light and its changes are accepted as part of
   the noise. (This replaces his earlier plan of a closed box.)
@@ -93,17 +101,19 @@ Each of these was discussed and the owner chose.
 - A sample is the sensor's reading over one integration period. The
   TCS34725 reports red, green, blue and clear, so a sample is 3 values (or 4
   with clear).
-- Integration time of 60 ms, which gives N ≈ 16 for one second. Reason: room
-  lamps on 50 Hz mains flicker 100 times a second, and 60 ms spans exactly
-  six of those cycles, so the flicker averages out instead of rippling
-  through every trace. It is also long enough that the LED's own fast
-  pulsing (how it is dimmed) is not read as signal.
+- Integration time of 9.6 ms: about 104 readings per second, so N = 1040
+  for ten seconds, with one LED step per reading. Each reading then has up
+  to 4096 levels. Reason for this setting among the fast ones: room lamps on
+  50 Hz mains flicker 100 times a second, and 9.6 ms is almost one full
+  cycle, so most of that flicker cancels inside each reading. The sensor can
+  go faster (4.8 ms gives about 2080 points, 2.4 ms about 4160) with coarser
+  readings and more flicker in the trace.
 - Each recording starts with a few samples taken with the LED off, so the
   ambient level of the moment is part of what the receiver gets.
-- The window length and the integration time are the only budget on how much
-  one message can carry. This sensor has no lag, so nothing physical stops a
-  model from packing many symbols into a second; if the models start
-  spelling, shorten the window or lengthen the integration time.
+- At this length a message has room for any code the models already know,
+  such as the word spelled in binary. That is accepted with the owner's
+  choice of length; the check for known codes in section 8 tells whether it
+  happened, and shortening the message remains the lever if it does.
 - If the sensor module has its own white illumination LED, it is switched
   off.
 
@@ -240,6 +250,10 @@ first three bear most directly on the owner's two questions.
 - Reuse: the same piece of signal standing for the same animal or action
   across events (step 2).
 - Whether a convention formed in the evening still works in daylight.
+- Whether meaning sits in the shape of a curve or in particular values.
+  One way to tell, done afterwards on recorded traces: shift or scale a
+  trace's level and see whether the receiving agent's own code still reads
+  it the same way.
 - Repair: signals that work as "not understood, again".
 - Iconic signals early (three flashes for three things) that later become
   arbitrary.
