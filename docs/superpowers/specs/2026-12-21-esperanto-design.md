@@ -1,6 +1,7 @@
 # ESPeranto: design
 
-Date: 2026-12-21. Status: draft for the owner's review. Nothing is built.
+Date: 2026-12-21. Status: draft for the owner's review, revised the same
+evening (open room, success-or-failure feedback, content). Nothing is built.
 
 Two language models have to get a message across to each other through
 coloured light: one drives an RGB LED, the other reads a colour sensor, and
@@ -69,6 +70,9 @@ Each of these was discussed and the owner chose.
 | Medium | White LED and photoresistor, one value per sample / RGB LED and colour sensor, three values per sample | **RGB** | He has the parts, and three channels give a richer signal space. |
 | Decoder | Fixed input and output / each model builds and changes its own translator | **Own translator** | His requirement. He flagged that having a model update a network's weights and its number of inputs and outputs may be too complex; the mechanism proposed in section 6 is a simpler way to get the same freedom. |
 | Timing | Real time / turn by turn | **Turn by turn** | See non-goals. |
+| Surroundings | Closed box / open room | **Open room** | He first planned a box, then dropped it: he wants to see the lights. Ambient light becomes part of the noise, and the models are told the channel is sensitive to its environment. |
+| Feedback | Target and answer revealed / success or failure only | **Success or failure only** | His choice. It mimics the least two foreigners could express to each other, a nod or a shake of the head, so it does not make the experiment less interesting. |
+| Content | Objects built from attributes / a fixed list of things, then small events | **Fixed list, then events** | Proposed in discussion; he agreed to have it written here. Details in section 5. |
 
 ## 4. Hardware and channel
 
@@ -77,19 +81,25 @@ Each of these was discussed and the owner chose.
 - One ESP32 board carrying both the RGB LED and the colour sensor.
 - Parts (from the owner's inventory): ESP32-S3 N16R8 dev board with an
   on-board RGB LED, and one TCS34725 colour sensor module.
-- A message is about one second of sensor values handed to the receiving
-  model.
-- First experiments run with the board in a closed box, so ambient light
-  does not interfere. Noise from the parts themselves is accepted.
+- A message is three series of fixed length N, one per LED colour, played
+  over about one second. The receiving model gets the sensor values recorded
+  over that time.
+- No box. The board sits in the open, in room light, because the owner wants
+  to see the lights. Ambient light and its changes are accepted as part of
+  the noise. (This replaces his earlier plan of a closed box.)
 
 **Proposed**
 
 - A sample is the sensor's reading over one integration period. The
   TCS34725 reports red, green, blue and clear, so a sample is 3 values (or 4
-  with clear) and a one-second message is 3 × N values.
-- Integration time of about 24 ms (N ≈ 40) or 50 ms (N ≈ 20). Not shorter:
-  the LED is dimmed by fast pulsing and a very short integration reads the
-  pulses instead of the brightness.
+  with clear).
+- Integration time of 60 ms, which gives N ≈ 16 for one second. Reason: room
+  lamps on 50 Hz mains flicker 100 times a second, and 60 ms spans exactly
+  six of those cycles, so the flicker averages out instead of rippling
+  through every trace. It is also long enough that the LED's own fast
+  pulsing (how it is dimmed) is not read as signal.
+- Each recording starts with a few samples taken with the LED off, so the
+  ambient level of the moment is part of what the receiver gets.
 - The window length and the integration time are the only budget on how much
   one message can carry. This sensor has no lag, so nothing physical stops a
   model from packing many symbols into a second; if the models start
@@ -98,8 +108,10 @@ Each of these was discussed and the owner chose.
   off.
 
 To verify on the bench (left to the builder): which pin drives the on-board
-RGB LED and which LED type it is, the sensor's usable range inside the box
-(gain, saturation at high LED values), and the real sample rate achieved.
+RGB LED and which LED type it is, where the sensor sits relative to the LED,
+its usable range there (gain, saturation at high LED values), how far
+daylight and evening light move the readings, and the real sample rate
+achieved.
 
 ## 5. The shared task
 
@@ -107,25 +119,40 @@ RGB LED and which LED type it is, the sensor's usable range inside the box
 the only human-understandable way to tell whether communication actually
 happened and achieved a specific goal.
 
-**Proposed** form: a reference game.
+**Decided**
 
-- Each round, both models are shown the same small set of candidate objects.
-  The sender alone is told which one is the target.
-- The sender emits one message. The receiver gets the trace and picks a
-  candidate.
-- After the pick, both are told the target and the pick. Nothing else is
-  shared.
+- Each round the speaking model is given something, X, that it wants to
+  communicate to the other.
+- After each exchange both models are told one thing only: the communication
+  succeeded or it did not. Neither learns what X was or what the other
+  answered.
+
+**Proposed** (the owner agreed to have this written down)
+
+- X is drawn at random each round from a fixed list that both models know.
+  It has to vary: if X were always the same, the receiver could answer
+  without looking at the light.
+- The receiver says which item of the list it thinks X was. The
+  orchestrating program compares and gives both the success or failure.
 - Roles alternate.
-- About four candidates per round, so chance is 25%.
-- Objects are combinations of attributes, for example 3 attributes with 3
-  values each (27 objects). With that many, learning one signal per object
-  is slow and reusing parts of a signal pays, which is the pressure towards
-  structure.
-- Some combinations are held back and only appear late, to test whether the
-  system extends to things never signalled before.
+- Step 1: a list of 8 unrelated things, for example animals. Chance is
+  12.5%. Animals have no link to light, so there is no ready mapping.
+- Step 2: 27 small events, who does what to whom, three choices per slot,
+  with "who" and "whom" drawn from the same three animals ("dog chases
+  bird"). The receiver answers each slot. Signals now need parts, and order
+  starts to matter ("bird chases dog" is a different event).
+- In step 2 some events are held back and only appear late, to test whether
+  the system extends to things never signalled before.
+- Colours, brightness and numbers stay out of the content at first: they map
+  straight onto the light (a red thing becomes red light, three becomes
+  three flashes).
 
-**Open:** what the objects are, and whether this is the task at all
-(section 9).
+With success-or-failure feedback only, a failure tells the receiver just
+"not that one", so conventions form by elimination and step 1 will take more
+rounds than it would with the answer revealed. This is the classic form of
+the signaling game.
+
+**Open:** how feedback works in step 2 (section 9).
 
 ## 6. The two agents
 
@@ -135,6 +162,16 @@ happened and achieved a specific goal.
   sensor, then swapping.
 - Each model can build and change its own way of turning a trace into a
   message, including what it takes in and what it puts out.
+- What each model is told, in the owner's words, lightly edited: you want to
+  communicate X to the other one. To do so you produce three series of fixed
+  length N. They are sent to an analog physical actuator that is sensitive
+  to environmental noise, and your interlocutor receives them through a
+  sensor. Each time, both of you get as feedback whether the communication
+  was successful or not.
+- What a model receives on its turn, as understood from the owner's
+  description (to be corrected if wrong): the success or failure of the last
+  exchange, plus the other's message if the other has just spoken, or
+  nothing more if it is its own turn to speak.
 
 **Proposed** mechanism for that requirement: a private workspace per agent.
 
@@ -149,13 +186,14 @@ happened and achieved a specific goal.
   an agent will most likely compare new traces against stored ones. Its set
   of categories is then whatever it has stored, which grows and changes with
   use, so nothing about inputs or outputs is fixed in advance.
-- The sender produces its message as an array of LED values over the window
-  (by hand or with its own code).
+- The sender produces its three series by hand or with its own code.
 - A received trace is written into the receiving agent's folder as a file.
 - Each turn starts from a fresh context plus the agent's own folder, so the
   folder is the agent's only memory of earlier rounds.
-- The two agents are given the same instructions, which describe the task
-  and the tools and say nothing about how to signal.
+- The two agents are given the same instructions. They stay as generic as
+  the owner's wording: an actuator and a sensor, without naming light or
+  colour, and nothing about how to signal. What the three series do is for
+  each agent to find out in the solo phase.
 
 **Proposed** isolation rule: the orchestrating program is the only thing
 that talks to the board, and it never copies anything from one agent's
@@ -169,15 +207,16 @@ at chance; if it does not, something is leaking.
 
 **Decided:** a solo self-test phase comes before the two-agent game.
 
-1. **Bench.** Board in the box, LED and sensor working, a known waveform
-   goes out and a trace comes back. Noise floor measured.
+1. **Bench.** Board on the desk in room light, LED and sensor working, a
+   known waveform goes out and a trace comes back. Noise floor measured.
 2. **Solo.** One agent alone drives the LED and reads the sensor, to learn
    what the medium does to a signal: how many levels can be told apart, how
    the three colours leak into each other's channels, how repeatable a trace
-   is. It keeps what it learns in its own folder. This also answers a
+   is, how much the room's light moves it. It keeps what it learns in its
+   own folder. This also answers a
    question worth having on its own: can a language model characterise an
    analog channel by experiment?
-3. **Game.** The reference game of section 5, for many rounds.
+3. **Game.** The task of section 5, step 1 then step 2, for many rounds.
 4. **Reading the result.** Section 8.
 
 **Open:** in the game, whether the sender is shown the trace of its own
@@ -185,10 +224,10 @@ message (section 9).
 
 ## 8. What is recorded and what to look for
 
-Recorded for every round, by the orchestrating program: the candidates and
-the target, the LED values sent, the raw trace received, the receiver's
-pick, the outcome, and a snapshot of each agent's folder. Each run also
-records its settings (models, window, integration time, seed).
+Recorded for every round, by the orchestrating program: X, the three series
+sent, the raw trace received, the receiver's answer, the outcome, the time
+of day, and a snapshot of each agent's folder. Each run also records its
+settings (models, N, integration time, seed).
 
 What to look for. All of these are proposed ways of reading the result; the
 first three bear most directly on the owner's two questions.
@@ -197,9 +236,10 @@ first three bear most directly on the owner's two questions.
 - How many distinct signals are in use and how far apart they sit in the
   sensor's value space. Raw capacity is fixed by the budget, so it is not
   the interesting number.
-- Whether the system reaches held-back combinations.
-- Reuse: the same piece of signal standing for the same attribute across
-  objects.
+- Whether the system reaches held-back events (step 2).
+- Reuse: the same piece of signal standing for the same animal or action
+  across events (step 2).
+- Whether a convention formed in the evening still works in daylight.
 - Repair: signals that work as "not understood, again".
 - Iconic signals early (three flashes for three things) that later become
   arbitrary.
@@ -208,8 +248,9 @@ first three bear most directly on the owner's two questions.
 
 ## 9. Open decisions (the owner's)
 
-1. **The objects.** What the models talk about. Proposed default: abstract
-   objects with 3 attributes of 3 values.
+1. **Feedback in step 2.** One success or failure for the whole event, or
+   one per slot (three nods). With 27 events, a single nod per round makes
+   elimination very slow. Proposed default: one per slot.
 2. **The models.** Which ones, hosted or local, and same model twice or two
    different ones. Two different models share fewer habits, which makes a
    ready-made code less likely. If hosted models are used, the builder
