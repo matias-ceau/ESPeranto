@@ -15,11 +15,14 @@ marks a decision that is his and still to be made (collected in section 9).
 ## 1. Intent
 
 **Decided.** The owner wants to mix language models with physical actuators
-and sensors, and is curious about two things:
+and sensors, and is curious about three things:
 
 - whether a novel language appears when two models can only reach each other
   through a sensor and an actuator;
-- how complex the messages are that such a language can carry.
+- how complex the messages are that such a language can carry;
+- not as the stated goal, but of real interest to him: how the models find a
+  way to transmit bits reliably without knowing what the actuator is, what
+  the sensor's properties are, or what the noise is like.
 
 He framed it as curiosity.
 
@@ -43,13 +46,16 @@ Non-goals
 Anti-goals: outcomes that would make the experiment a failure even if it
 runs.
 
-- The models fall back on a code they already know (Morse, binary ASCII, a
-  home-made modem carrying English). That is recall, not a new language.
 - The signal alphabet is fixed by the design. **Decided:** a fixed input and
   output would restrict the models and force the language into a few
   possible ones.
 - Anything other than light passes between the two models (shared files,
   shared memory, a shared prompt that hands them a protocol).
+
+An accepted outcome, not a failure. **Decided:** if the models end up
+spelling the word in binary or in another code they already know, so be it.
+How two models that cannot talk converge on such a scheme is itself worth
+seeing. (An earlier draft listed this as an anti-goal.)
 
 Constraints
 
@@ -111,9 +117,9 @@ Each of these was discussed and the owner chose.
 - Each recording starts with a few samples taken with the LED off, so the
   ambient level of the moment is part of what the receiver gets.
 - At this length a message has room for any code the models already know,
-  such as the word spelled in binary. That is accepted with the owner's
-  choice of length; the check for known codes in section 8 tells whether it
-  happened, and shortening the message remains the lever if it does.
+  such as the word spelled in binary. The owner accepts that outcome
+  (section 2); the check for known codes in section 8 tells whether and when
+  it happened.
 - If the sensor module has its own white illumination LED, it is switched
   off.
 
@@ -163,6 +169,26 @@ rounds than it would with the answer revealed. This is the classic form of
 the signaling game.
 
 **Open:** how feedback works in step 2 (section 9).
+
+### Later variants
+
+The owner's ideas, for after the first runs:
+
+- Shrink the message until spelling in binary no longer fits.
+- Make the task "transmit the concept X", so that spelling one specific word
+  is beside the point.
+
+A note on how these two combine (proposed, not his): both models know
+English, so as long as a message has room to spell, they can spell "cat" for
+any description of a cat. The concept task only bites once the message is
+too short to spell. It also needs the two models to be given X in different
+forms (say, two differently worded descriptions), so that there is no shared
+string to send.
+
+**Proposed** variant for his third interest: X is a random number of a few
+bits. There is then nothing to mean, only bits to get across, and the result
+is a direct measure: how many bits per message arrive, and how often they
+arrive wrong.
 
 ## 6. The two agents
 
@@ -240,7 +266,8 @@ of day, and a snapshot of each agent's folder. Each run also records its
 settings (models, N, integration time, seed).
 
 What to look for. All of these are proposed ways of reading the result; the
-first three bear most directly on the owner's two questions.
+first three bear most directly on the owner's first two questions, the last
+two on his third.
 
 - Success rate over rounds, against chance.
 - How many distinct signals are in use and how far apart they sit in the
@@ -258,7 +285,13 @@ first three bear most directly on the owner's two questions.
 - Iconic signals early (three flashes for three things) that later become
   arbitrary.
 - A check for known codes: try to read the traces as Morse or as binary
-  text. A hit means the anti-goal was met.
+  text. A hit is a result to describe, not a failure: when the code
+  appeared, and how the two models came to share it.
+- In the solo phase, how each agent goes about learning the channel: what it
+  sends to probe it, what it works out about the three inputs, the readings,
+  the pulsing and the room's light, and what it then does to make a signal
+  survive (holding levels, repeating, a known pattern at the start of a
+  message to measure against).
 
 ## 9. Open decisions (the owner's)
 
