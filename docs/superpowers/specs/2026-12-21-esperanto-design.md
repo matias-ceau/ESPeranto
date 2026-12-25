@@ -1,7 +1,9 @@
 # ESPeranto: design
 
 Date: 2026-12-21. Status: draft for the owner's review, revised the same
-evening (open room, success-or-failure feedback, content). Nothing is built.
+evening (open room, success-or-failure feedback, content) and on 2026-12-25
+(no solo phase, language before transmission, slow medium proposed). Nothing
+is built.
 
 Two language models have to get a message across to each other through
 coloured light: one drives an RGB LED, the other reads a colour sensor, and
@@ -25,6 +27,11 @@ and sensors, and is curious about three things:
   the sensor's properties are, or what the noise is like.
 
 He framed it as curiosity.
+
+**Decided**, on priority: what kind of language appears comes first. Getting
+English messages across is a different problem, message transmission, and it
+works against the creation of a language. Walking in Shannon's shoes
+interests him only second.
 
 ## 2. Goals, non-goals, anti-goals
 
@@ -52,10 +59,13 @@ runs.
 - Anything other than light passes between the two models (shared files,
   shared memory, a shared prompt that hands them a protocol).
 
-An accepted outcome, not a failure. **Decided:** if the models end up
-spelling the word in binary or in another code they already know, so be it.
-How two models that cannot talk converge on such a scheme is itself worth
-seeing. (An earlier draft listed this as an anti-goal.)
+Spelling. **Decided**, in two statements made in this order. First: if the
+models end up spelling the word in binary or in another code they already
+know, so be it, and how two models that cannot talk converge on such a
+scheme would be interesting to see. Then: that is not what the experiment is
+for, because sending English across goes against the creation of a language.
+So the design should make spelling a poor way to succeed (section 4, slow
+medium), and if it happens anyway it is described, not counted as a failure.
 
 Constraints
 
@@ -80,6 +90,7 @@ Each of these was discussed and the owner chose.
 | Surroundings | Closed box / open room | **Open room** | He first planned a box, then dropped it: he wants to see the lights. Ambient light becomes part of the noise, and the models are told the channel is sensitive to its environment. |
 | Feedback | Target and answer revealed / success or failure only | **Success or failure only** | His choice. It mimics the least two foreigners could express to each other, a nod or a shake of the head, so it does not make the experiment less interesting. |
 | Content | Objects built from attributes / a fixed list of things, then small events | **Fixed list, then events** | Proposed in discussion; he agreed to have it written here. Details in section 5. |
+| Solo phase | Each model studies the channel alone before the game / none | **None** | He first accepted a solo phase, then judged it cheating. A model learns the medium only through the exchanges. |
 
 ## 4. Hardware and channel
 
@@ -116,10 +127,19 @@ Each of these was discussed and the owner chose.
   readings and more flicker in the trace.
 - Each recording starts with a few samples taken with the LED off, so the
   ambient level of the moment is part of what the receiver gets.
-- At this length a message has room for any code the models already know,
-  such as the word spelled in binary. The owner accepts that outcome
-  (section 2); the check for known codes in section 8 tells whether and when
-  it happened.
+- A slow medium (not confirmed by the owner). The orchestrating program
+  smooths each series before it reaches the LED, so the light can only
+  change gradually. The models are not told: to them it is simply how the
+  actuator behaves. The ten seconds and the 1040 points stay, and the curves
+  stay analog and watchable, but there is no room left for fast on-off
+  codes. Reason: three series of 1040 free values plus shared English make
+  spelling the easiest way to succeed, which the owner does not want
+  (section 2). How strong the smoothing is gets set on the bench: slow
+  enough that a spelled word does not fit in ten seconds, fast enough that
+  many distinct shapes do.
+- Without that smoothing a message has room for any code the models already
+  know. Either way, the check for known codes in section 8 tells whether and
+  when one appeared.
 - If the sensor module has its own white illumination LED, it is switched
   off.
 
@@ -142,6 +162,10 @@ happened and achieved a specific goal.
 - After each exchange both models are told one thing only: the communication
   succeeded or it did not. Neither learns what X was or what the other
   answered.
+- The models are never told to invent a language. As the owner put it, that
+  derives from the objective: you received this series of numbers and have
+  to guess what it means, then you have to say X and can only produce so
+  many values.
 
 **Proposed** (the owner agreed to have this written down)
 
@@ -153,12 +177,17 @@ happened and achieved a specific goal.
 - Roles alternate.
 - Step 1: a list of 8 unrelated things, for example animals. Chance is
   12.5%. Animals have no link to light, so there is no ready mapping.
-- Step 2: 27 small events, who does what to whom, three choices per slot,
-  with "who" and "whom" drawn from the same three animals ("dog chases
-  bird"). The receiver answers each slot. Signals now need parts, and order
-  starts to matter ("bird chases dog" is a different event).
-- In step 2 some events are held back and only appear late, to test whether
-  the system extends to things never signalled before.
+- Step 2: small events, who does what to whom, with "who" and "whom" drawn
+  from the same animals ("dog chases bird"). The receiver answers each slot.
+  Signals now need parts, and order starts to matter ("bird chases dog" is a
+  different event).
+- Step 2 is large (not confirmed by the owner): five choices per slot gives
+  125 events, where an earlier draft had 27. Most events are then met
+  rarely, so they cannot be learned one by one by elimination. Only signals
+  built from reusable parts succeed on an event met for the first time, and
+  that is the measurable difference between a list of signals and a
+  language.
+- Some events are held back entirely until late, as a clean test of that.
 - Colours, brightness and numbers stay out of the content at first: they map
   straight onto the light (a red thing becomes red light, three becomes
   three flashes).
@@ -183,7 +212,8 @@ English, so as long as a message has room to spell, they can spell "cat" for
 any description of a cat. The concept task only bites once the message is
 too short to spell. It also needs the two models to be given X in different
 forms (say, two differently worded descriptions), so that there is no shared
-string to send.
+string to send. The slow medium proposed in section 4 has the same effect as
+shrinking the message while keeping it long.
 
 **Proposed** variant for his third interest: X is a random number of a few
 bits. There is then nothing to mean, only bits to get across, and the result
@@ -204,10 +234,10 @@ arrive wrong.
   to environmental noise, and your interlocutor receives them through a
   sensor. Each time, both of you get as feedback whether the communication
   was successful or not.
-- What a model receives on its turn, as understood from the owner's
-  description (to be corrected if wrong): the success or failure of the last
-  exchange, plus the other's message if the other has just spoken, or
-  nothing more if it is its own turn to speak.
+- A turn, as the owner described it: the model receives the series the other
+  sent and has to guess what it means; then it has its own X to say, with
+  its three series as its only means. Each time it is told whether the
+  communication succeeded.
 
 **Proposed** mechanism for that requirement: a private workspace per agent.
 
@@ -229,7 +259,7 @@ arrive wrong.
 - The two agents are given the same instructions. They stay as generic as
   the owner's wording: an actuator and a sensor, without naming light or
   colour, and nothing about how to signal. What the three series do is for
-  each agent to find out in the solo phase.
+  each agent to find out through the exchanges.
 
 **Proposed** isolation rule: the orchestrating program is the only thing
 that talks to the board, and it never copies anything from one agent's
@@ -241,22 +271,18 @@ at chance; if it does not, something is leaking.
 
 ## 7. Phases
 
-**Decided:** a solo self-test phase comes before the two-agent game.
+**Decided:** no solo phase. The owner first accepted one, then judged it
+cheating: a model should learn the medium through the exchanges, not by
+studying the channel alone beforehand.
 
-1. **Bench.** Board on the desk in room light, LED and sensor working, a
-   known waveform goes out and a trace comes back. Noise floor measured.
-2. **Solo.** One agent alone drives the LED and reads the sensor, to learn
-   what the medium does to a signal: how many levels can be told apart, how
-   the three colours leak into each other's channels, how repeatable a trace
-   is, how much the room's light moves it. It keeps what it learns in its
-   own folder. This also answers a
-   question worth having on its own: can a language model characterise an
-   analog channel by experiment?
-3. **Game.** The task of section 5, step 1 then step 2, for many rounds.
-4. **Reading the result.** Section 8.
+1. **Bench.** The builder's own check, with no agent involved: board on the
+   desk in room light, LED and sensor working, a known waveform goes out and
+   a trace comes back. Noise floor measured, smoothing set.
+2. **Game.** The task of section 5, step 1 then step 2, for many rounds.
+3. **Reading the result.** Section 8.
 
-**Open:** in the game, whether the sender is shown the trace of its own
-message (section 9).
+**Open:** whether the sender is shown the trace of its own message
+(section 9).
 
 ## 8. What is recorded and what to look for
 
@@ -287,27 +313,30 @@ two on his third.
 - A check for known codes: try to read the traces as Morse or as binary
   text. A hit is a result to describe, not a failure: when the code
   appeared, and how the two models came to share it.
-- In the solo phase, how each agent goes about learning the channel: what it
-  sends to probe it, what it works out about the three inputs, the readings,
-  the pulsing and the room's light, and what it then does to make a signal
-  survive (holding levels, repeating, a known pattern at the start of a
-  message to measure against).
+- How each agent comes to understand the channel from the exchanges alone:
+  what it works out about the three inputs, the readings, the pulsing and
+  the room's light, and what it does to make a signal survive (holding
+  levels, repeating, a known pattern at the start of a message to measure
+  against).
 
 ## 9. Open decisions (the owner's)
 
 1. **Feedback in step 2.** One success or failure for the whole event, or
-   one per slot (three nods). With 27 events, a single nod per round makes
-   elimination very slow. Proposed default: one per slot.
+   one per slot (three nods). With 125 events, a single nod per round makes
+   elimination hopeless. Proposed default: one per slot.
 2. **The models.** Which ones, hosted or local, and same model twice or two
    different ones. Two different models share fewer habits, which makes a
    ready-made code less likely. If hosted models are used, the builder
    states the expected number of calls before any run and waits for a yes.
 3. **Own trace.** On one board the sender can read the sensor during its own
    message and so knows exactly what the receiver got. Proposed default:
-   allowed in the solo phase, withheld in the game, which keeps the
-   uncertainty that makes repair signals worth inventing.
+   never shown. A model then learns what signals look like only when it is
+   the receiver, and stays unsure of what its own message became, which is
+   what makes repair signals worth inventing.
 4. **The workspace mechanism** of section 6, proposed in place of a
    self-modified network.
+5. **The slow medium** of section 4.
+6. **The size of step 2** (125 events proposed, section 5).
 
 ## 10. Left to the builder
 
