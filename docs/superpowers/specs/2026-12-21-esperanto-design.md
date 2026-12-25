@@ -177,11 +177,24 @@ to share has no name.
   imprecise; sending it as a curve of light is short and natural.
 - The content: abstract shapes made by the program (smooth random outlines),
   each cut into two halves.
-- The round: one model holds a half. The other holds several candidate
-  halves, one of which fits. The first sends its message; the second picks.
-  Both are told success or failure. Roles alternate, so on its turn a model
-  first guesses from the series it received, then has its own half to
-  convey.
+- The round (**Decided**): one model holds a fixed half. The other has to
+  adjust its own shape until the two fit.
+- How that runs (proposed): the fixed side sends light. The adjusting side
+  changes its shape from what it received and can send light back. After
+  each adjustment both are told whether the shapes now fit, within a
+  tolerance, or not. This repeats for several turns per shape, until it fits
+  or a turn limit is reached. The fixed and adjusting roles swap from one
+  shape to the next.
+- Two conditions, run as separate experiments (**Decided:** the owner wants
+  more than one experiment rather than a single choice):
+  - *With sight.* After each adjustment the fixed side is shown what the
+    other has made. Its next message can then correct ("wider here"), which
+    invites a dialogue and signs for relations such as more, less, here.
+  - *Without sight.* The fixed side gets only the nod. It has to convey its
+    whole shape without knowing what went wrong.
+- Order (proposed): with sight first. A nod alone carries very little about
+  a continuous target, so the blind condition may never converge; the
+  sighted one shows whether the task works at all and gives the comparison.
 - Each model is given its shapes privately, in a form it can work with (an
   image and the list of outline points).
 - Some shapes come back many times over a run and others appear once. The
@@ -193,7 +206,7 @@ light mimics the outline. That is signalling but not yet language.
 Conventions appear when the same shapes recur and the models start
 abbreviating. The shift from mimicry to shorthand is the thing to watch.
 
-**Open:** the exact form of the round, and how shapes are made (section 9).
+**Open:** how shapes are made and adjusted (section 9).
 
 ### Hardware and software check
 
@@ -335,11 +348,9 @@ What to look for. All proposed ways of reading the result.
 
 ## 9. Open decisions (the owner's)
 
-1. **The form of the round.** Proposed: one model holds a half, the other
-   picks the fitting half among about four (chance 25%). The alternative
-   discussed: each holds a half and both say whether the two fit (chance
-   50%, a weaker signal per round). Also his: how many shapes recur, and how
-   the shapes are made.
+1. **The shapes.** How they are made, what the adjusting side can change
+   (a few sliders, or the outline point by point), how close counts as a
+   fit, the turn limit per shape, and how many shapes recur.
 2. **The models.** Which ones, hosted or local, and same model twice or two
    different ones. Advice given: prove the task with a capable hosted model
    first, then try local ones as a comparison (small local models are weak
